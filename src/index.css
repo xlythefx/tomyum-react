@@ -1,0 +1,184 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light theme (default when html has no .dark class) */
+  :root {
+    --bg: 0 0% 98%;
+    --surface: 0 0% 100%;
+    --surface-hover: 0 0% 96%;
+    --border: 0 0% 90%;
+
+    --text: 0 0% 9%;
+    --text-muted: 0 0% 45%;
+    
+    /* Brand — light mode: emerald green (dark mode overrides in .dark) */
+    --brand: 152 69% 38%;
+    --brand-hover: 152 69% 32%;
+    --brand-glow: 152 69% 42%;
+    
+    /* Accent - Dark golden yellow (not bright) */
+    --accent: 35 70% 45%;             /* #C4862F - Dark golden/amber */
+    --accent-hover: 32 75% 40%;       /* Darker golden for hover */
+    
+    /* Status colors (using orange variants) */
+    --success: 35 70% 45%;            /* Using golden for success */
+    --error: 5 90% 48%;               /* Red-orange for errors */
+    --warning: 25 90% 50%;            /* Orange for warnings */
+    
+    /* Effects */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+    --shadow-glow: 0 0 50px -12px hsl(var(--brand-glow) / 0.4);
+    
+    /* Gradients */
+    --gradient-brand: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-hover)));
+    --gradient-accent: linear-gradient(135deg, hsl(var(--accent)), hsl(var(--accent-hover)));
+    --gradient-surface: linear-gradient(180deg, hsl(var(--surface)), hsl(var(--bg)));
+    --gradient-glow: radial-gradient(circle at center, hsl(var(--brand) / 0.1), transparent 70%);
+    
+    /* Transitions */
+    --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+    /** Light ↔ dark theme: slower, eased (see @layer base theme transitions) */
+    --duration-theme: 720ms;
+    --ease-theme: cubic-bezier(0.33, 1, 0.68, 1);
+    
+    /* Radii */
+    --radius-sm: 0.5rem;
+    --radius-md: 0.75rem;
+    --radius-lg: 1rem;
+    --radius-xl: 1.5rem;
+    --radius-2xl: 2rem;
+    --radius-full: 9999px;
+  }
+
+  /* Dark theme — TomYum wallet (toggle adds class "dark" on html) */
+  .dark {
+    --bg: 0 0% 4%;
+    --surface: 0 0% 8%;
+    --surface-hover: 0 0% 12%;
+    --border: 0 0% 16%;
+
+    --text: 0 0% 95%;
+    --text-muted: 0 0% 55%;
+
+    /* Brand — dark mode: TomYum orange */
+    --brand: 20 100% 50%;
+    --brand-hover: 15 100% 45%;
+    --brand-glow: 20 100% 50%;
+    --shadow-glow: 0 0 50px -12px hsl(var(--brand-glow) / 0.4);
+    --gradient-brand: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-hover)));
+    --gradient-glow: radial-gradient(circle at center, hsl(var(--brand) / 0.1), transparent 70%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    @apply antialiased;
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-bg text-text;
+    background-color: hsl(var(--bg));
+    color: hsl(var(--text));
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /* Theme: smooth root + body (no universal * — avoids slowing hovers). View Transitions handles the rest. */
+  @media (prefers-reduced-motion: no-preference) {
+    html,
+    body {
+      transition:
+        background-color var(--duration-theme) var(--ease-theme),
+        color var(--duration-theme) var(--ease-theme);
+    }
+
+    /* View Transitions API: full-document cross-fade (Chromium, Safari 18+, Firefox 144+) */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: var(--duration-theme);
+      animation-timing-function: var(--ease-theme);
+    }
+  }
+  
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    @apply bg-surface;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    @apply bg-border rounded-full;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-muted;
+  }
+}
+
+@layer components {
+  /* Glass effect */
+  .glass {
+    @apply bg-surface/50 backdrop-blur-md border border-border/50;
+  }
+  
+  /* Glow effects */
+  .glow-brand {
+    box-shadow: 0 0 50px -12px hsl(var(--brand-glow) / 0.5);
+  }
+  
+  .glow-accent {
+    box-shadow: 0 0 50px -12px hsl(var(--accent) / 0.5);
+  }
+  
+  /* Text gradients */
+  .text-gradient-brand {
+    @apply bg-gradient-to-r from-brand to-brand-hover bg-clip-text text-transparent;
+  }
+  
+  .text-gradient-accent {
+    @apply bg-gradient-to-r from-accent to-accent-hover bg-clip-text text-transparent;
+  }
+  
+  /* Hover animations */
+  .hover-lift {
+    @apply transition-transform duration-200 hover:-translate-y-1;
+  }
+  
+  .hover-scale {
+    @apply transition-transform duration-200 hover:scale-105;
+  }
+  
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-brand/50 focus:ring-offset-2 focus:ring-offset-bg;
+  }
+}
+
+@layer utilities {
+  /* Animation delays */
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
+}

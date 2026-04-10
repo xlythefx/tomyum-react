@@ -1,0 +1,33 @@
+# React App Environment Variables - LOCALHOST
+# Copy these values to your .env file manually
+# This file serves as a template - you can't edit .env directly
+
+# API Configuration - Localhost
+VITE_API_BASE_URL=http://127.0.0.1:8000/api
+#VITE_API_BASE_URL=https://api.nap-ai.com/api
+
+# App Configuration
+VITE_APP_NAME=TomYam Wallet
+VITE_APP_VERSION=1.0.0
+VITE_APP_URL=http://localhost:8080
+
+# Development
+VITE_DEV_MODE=true
+# Optional: override login form prefills (otherwise dev server uses built-in test values from devLoginPrefill.ts)
+# VITE_DEV_LOGIN_EMAIL=you@example.com
+# VITE_DEV_LOGIN_PASSWORD=yourpassword
+# Optional: override admin login prefills (devLoginPrefill.ts getAdminLoginPrefill)
+# VITE_DEV_ADMIN_LOGIN_EMAIL=admin@example.com
+# VITE_DEV_ADMIN_LOGIN_PASSWORD=youradminpassword
+
+# Features
+VITE_ENABLE_MOCK_DATA=false
+VITE_ENABLE_ANALYTICS=false
+
+# External Services
+VITE_GOOGLE_CLIENT_ID=53872530307-vi4i1b95qfnes2jsk7l4vmofvhn1tekv.apps.googleusercontent.com
+VITE_ANALYTICS_ID=
+
+# Additional Configuration (if needed)
+# VITE_GOOGLE_CLIENT_ID=your_google_client_id
+# VITE_ANALYTICS_ID=your_analytics_id
