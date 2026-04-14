@@ -16,6 +16,7 @@ import DepositSandbox from "./pages/DepositSandbox";
 import Withdraw from "./pages/Withdraw";
 import WithdrawConfirm from "./pages/WithdrawConfirm";
 import Bank from "./pages/Bank";
+import AddPayoutAccount from "./pages/AddPayoutAccount";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/AdminLogin";
@@ -217,6 +218,7 @@ const App = () => {
                 }
               />
               <Route path="/bank" element={<Bank />} />
+              <Route path="/bank/add" element={<AddPayoutAccount />} />
               <Route path="/staking" element={<Navigate to="/dashboard" replace />} />
               <Route path="/profile" element={<Profile />} />
               <Route path="/ledger-entries" element={<LedgerEntries />} />
