@@ -31,7 +31,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useTheme } from '@/contexts/ThemeContext';
 import { notificationAPI } from '@/lib/api';
 import { formatNotificationDecimals } from '@/lib/utils';
-import { useDefaultPaymentMethodLabel } from '@/hooks/useDefaultPaymentMethodLabel';
+import { useDefaultWithdrawalAccountLabel } from '@/hooks/useDefaultWithdrawalAccountLabel';
 
 interface Notification {
   id: number;
@@ -88,7 +88,8 @@ export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout, isAuthenticated } = useAuthStore();
-  const { label: defaultPaymentLabel, loading: defaultPaymentLoading } = useDefaultPaymentMethodLabel();
+  const { label: defaultWithdrawalAccountLabel, loading: defaultWithdrawalAccountLoading } =
+    useDefaultWithdrawalAccountLabel();
 
   const profileImageSrc = user?.profile_image || user?.avatar_url;
 
@@ -212,11 +213,11 @@ export const Header = () => {
                 <div className="mb-2 border-b border-border px-3 py-2">
                   <p className="text-sm font-medium text-text">{user?.email}</p>
                   <p className="mt-1 line-clamp-2 text-xs text-text-muted">
-                    {defaultPaymentLoading
+                    {defaultWithdrawalAccountLoading
                       ? '…'
-                      : defaultPaymentLabel
-                        ? `Default payment: ${defaultPaymentLabel}`
-                        : 'No payment method added'}
+                      : defaultWithdrawalAccountLabel
+                        ? `Default withdrawal account: ${defaultWithdrawalAccountLabel}`
+                        : 'No withdrawal account added'}
                   </p>
                 </div>
                 

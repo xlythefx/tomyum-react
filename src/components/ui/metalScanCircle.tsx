@@ -14,7 +14,7 @@ const shellStyleLight: CSSProperties = {
     'inset 0 2px 5px rgba(255,255,255,0.42), inset 0 -4px 10px rgba(0,0,0,0.12), 0 8px 26px rgba(13,148,136,0.38)',
 };
 
-/** Dark mode — warm orange metal */
+/** Dark mode — warm orange metal (bottom bar Scan + matching CTAs) */
 const shellStyleDark: CSSProperties = {
   background:
     'linear-gradient(145deg, #7c2d12 0%, #c2410c 18%, #ea580c 40%, #f97316 52%, #9a3412 78%, #431407 100%)',
@@ -22,12 +22,22 @@ const shellStyleDark: CSSProperties = {
     'inset 0 2px 4px rgba(255,255,255,0.22), inset 0 -3px 8px rgba(0,0,0,0.35), 0 8px 24px rgba(234,88,12,0.42)',
 };
 
+/** Same gradient / glow as `shellStyleDark` — use for full-width buttons */
+/* eslint-disable react-refresh/only-export-components -- tokens consumed outside this UI module */
+export const scanOrangeMetalGradient = shellStyleDark.background as string;
+export const scanOrangeMetalBoxShadow = shellStyleDark.boxShadow as string;
+/* eslint-enable react-refresh/only-export-components */
+
 const metalRingClass =
   'ring-2 ring-teal-400/45 ring-offset-2 ring-offset-surface dark:ring-orange-400/35 dark:ring-offset-bg';
 
 const activePulse = {
-  animate: { scale: [1, 1.035, 1] as const },
-  transition: { duration: 2.2, repeat: Infinity as const, ease: 'easeInOut' as const },
+  animate: { scale: [1, 1.035, 1] },
+  transition: {
+    duration: 2.2,
+    repeat: Infinity,
+    ease: 'easeInOut' as const,
+  },
 };
 
 type MetalScanCircleBaseProps = {

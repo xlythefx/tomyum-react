@@ -52,7 +52,7 @@ export const BottomNavigation = () => {
               bankActive ? 'text-brand' : 'text-text-muted'
             }`}
           >
-            Bank
+            Payout
           </span>
         </motion.button>
 

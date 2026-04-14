@@ -60,7 +60,7 @@ const Bank = () => {  // Bank component
     promptPayId: '',
   });
 
-  // Fetch payment methods on component mount
+  // Saved withdrawal destinations (API: payment_methods)
   useEffect(() => {
     fetchPaymentMethods();
   }, []);
@@ -73,10 +73,10 @@ const Bank = () => {  // Bank component
         setPaymentMethods(response.data);
       }
     } catch (error: any) {
-      console.error('Error fetching payment methods:', error);
+      console.error('Error fetching withdrawal accounts:', error);
       toast({
         title: 'Error',
-        description: 'Failed to load payment methods',
+        description: 'Failed to load withdrawal accounts',
         variant: 'destructive'
       });
     } finally {
@@ -89,7 +89,7 @@ const Bank = () => {  // Bank component
     if (paymentMethods.length >= 5) {
       toast({
         title: 'Error',
-        description: 'Maximum 5 payment methods allowed',
+        description: 'Maximum 5 withdrawal accounts allowed',
         variant: 'destructive'
       });
       return;
@@ -149,14 +149,14 @@ const Bank = () => {  // Bank component
         
         toast({
           title: 'Success',
-          description: 'Payment method added successfully'
+          description: 'Withdrawal account added'
         });
       }
     } catch (error: any) {
-      console.error('Error adding payment method:', error);
+      console.error('Error adding withdrawal account:', error);
       toast({
         title: 'Error',
-        description: error.response?.data?.message || 'Failed to add payment method',
+        description: error.response?.data?.message || 'Failed to add withdrawal account',
         variant: 'destructive'
       });
     }
@@ -169,14 +169,14 @@ const Bank = () => {  // Bank component
         await fetchPaymentMethods(); // Refresh the list
         toast({
           title: 'Success',
-          description: 'Default payment method updated'
+          description: 'Default withdrawal account updated'
         });
       }
     } catch (error: any) {
-      console.error('Error setting default payment method:', error);
+      console.error('Error setting default withdrawal account:', error);
       toast({
         title: 'Error',
-        description: error.response?.data?.message || 'Failed to update default payment method',
+        description: error.response?.data?.message || 'Failed to update default withdrawal account',
         variant: 'destructive'
       });
     }
@@ -247,15 +247,15 @@ const Bank = () => {  // Bank component
         closeEdit();
         toast({
           title: 'Success',
-          description: 'Payment method updated successfully',
+          description: 'Withdrawal account updated',
         });
       }
     } catch (error: unknown) {
       const err = error as { response?: { data?: { message?: string } } };
-      console.error('Error updating payment method:', error);
+      console.error('Error updating withdrawal account:', error);
       toast({
         title: 'Error',
-        description: err.response?.data?.message || 'Failed to update payment method',
+        description: err.response?.data?.message || 'Failed to update withdrawal account',
         variant: 'destructive',
       });
     }
@@ -269,14 +269,14 @@ const Bank = () => {  // Bank component
         await fetchPaymentMethods(); // Refresh the list
         toast({
           title: 'Success',
-          description: 'Payment method removed'
+          description: 'Withdrawal account removed'
         });
       }
     } catch (error: any) {
-      console.error('Error removing payment method:', error);
+      console.error('Error removing withdrawal account:', error);
       toast({
         title: 'Error',
-        description: error.response?.data?.message || 'Failed to remove payment method',
+        description: error.response?.data?.message || 'Failed to remove withdrawal account',
         variant: 'destructive'
       });
     }
@@ -296,7 +296,7 @@ const Bank = () => {  // Bank component
             >
               <ArrowLeft className="w-5 h-5" />
             </Button>
-            <h1 className="text-xl font-bold">Bank & Payment Methods</h1>
+            <h1 className="text-xl font-bold">Withdrawal accounts</h1>
           </div>
         </div>
       </header>
@@ -312,9 +312,9 @@ const Bank = () => {  // Bank component
           <div className="bg-surface rounded-2xl p-6 lg:p-8 border border-border/50 mb-6">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-xl font-semibold">Payment Methods</h2>
+                <h2 className="text-xl font-semibold">Saved accounts</h2>
                 <p className="text-sm text-text-muted">
-                  {paymentMethods.length}/5 methods added
+                  {paymentMethods.length}/5 accounts — where we send THB when you withdraw
                 </p>
               </div>
               <button
@@ -326,19 +326,19 @@ const Bank = () => {  // Bank component
                 className="flex items-center gap-2 px-4 py-2 bg-brand text-white rounded-xl hover:bg-brand-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
-                Add Method
+                Add account
               </button>
             </div>
 
             {isLoading ? (
               <div className="text-center py-12">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-brand mx-auto mb-4"></div>
-                <p className="text-text-muted">Loading payment methods...</p>
+                <p className="text-text-muted">Loading accounts…</p>
               </div>
             ) : paymentMethods.length === 0 ? (
               <div className="text-center py-12">
                 <Building2 className="w-16 h-16 text-text-muted mx-auto mb-4" />
-                <p className="text-text-muted mb-4">No payment methods added yet</p>
+                <p className="text-text-muted mb-4">No withdrawal accounts yet</p>
                 <button
                   onClick={() => {
                     setEditingMethod(null);
@@ -346,7 +346,7 @@ const Bank = () => {  // Bank component
                   }}
                   className="text-brand hover:text-brand-hover transition-colors"
                 >
-                  Add your first payment method
+                  Add your first account
                 </button>
               </div>
             ) : (
@@ -397,7 +397,7 @@ const Bank = () => {  // Bank component
                         type="button"
                         onClick={() => openEdit(method)}
                         className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-surface-hover hover:text-brand"
-                        aria-label="Edit payment method"
+                        aria-label="Edit withdrawal account"
                       >
                         <Pencil className="h-5 w-5" />
                       </button>
@@ -405,7 +405,7 @@ const Bank = () => {  // Bank component
                         type="button"
                         onClick={() => removeMethod(method.id)}
                         className="rounded-lg p-1.5 text-error transition-colors hover:bg-red-500/10"
-                        aria-label="Remove payment method"
+                        aria-label="Remove withdrawal account"
                       >
                         <X className="w-5 h-5" />
                       </button>
@@ -422,13 +422,13 @@ const Bank = () => {  // Bank component
               animate={{ opacity: 1, y: 0 }}
               className="bg-surface mb-6 rounded-2xl border border-border/50 p-6 lg:p-8"
             >
-              <h3 className="mb-6 text-lg font-semibold">Edit payment method</h3>
+              <h3 className="mb-6 text-lg font-semibold">Edit withdrawal account</h3>
               <p className="mb-4 text-sm text-text-muted">
                 Type:{' '}
                 <span className="font-medium text-text">
                   {editingMethod.method_type === 'bank_account' ? 'Bank account' : 'PromptPay'}
                 </span>{' '}
-                (to use a different type, add a new method)
+                (to use a different type, add a new account)
               </p>
 
               <div className="space-y-4">
@@ -529,7 +529,7 @@ const Bank = () => {  // Bank component
               animate={{ opacity: 1, y: 0 }}
               className="bg-surface rounded-2xl p-6 lg:p-8 border border-border/50"
             >
-              <h3 className="text-lg font-semibold mb-6">Add Payment Method</h3>
+              <h3 className="text-lg font-semibold mb-6">Add withdrawal account</h3>
               
               <div className="space-y-4">
                 <div>
@@ -652,7 +652,7 @@ const Bank = () => {  // Bank component
                     className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-white transition-colors hover:bg-brand-hover"
                   >
                     <Check className="h-4 w-4" />
-                    Add Payment Method
+                    Add account
                   </button>
                   <button
                     type="button"

@@ -56,7 +56,7 @@ export function formatNotificationDecimals(text: string): string {
 }
 
 /** Laravel 422: email `unique` rule (incl. raw `validation.unique` when translations are missing). */
-/** Bank / PromptPay row for UI (default payment line). */
+/** Bank / PromptPay row from API (`payment_methods`) — shown as withdrawal destinations in the UI. */
 export type PaymentMethodLike = {
   method_type: 'bank_account' | 'promptpay';
   bank_name?: string;
@@ -66,9 +66,9 @@ export type PaymentMethodLike = {
 };
 
 /**
- * Short label for the user’s default payout method (bank name + last 4, or PromptPay + last digits).
+ * Short label for the default withdrawal account (bank name + last 4, or PromptPay + last digits).
  */
-export function formatDefaultPaymentMethodLabel(m: PaymentMethodLike | null | undefined): string {
+export function formatDefaultWithdrawalAccountLabel(m: PaymentMethodLike | null | undefined): string {
   if (!m) return '';
   if (m.method_type === 'promptpay') {
     const raw = (m.promptpay_id ?? '').replace(/\D/g, '');

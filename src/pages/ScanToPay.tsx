@@ -22,27 +22,12 @@ import { parsePromptPayQr, isValidPromptPayId, formatPromptPayDisplay } from '@/
 import { withdrawalAPI } from '@/lib/api';
 import dragonIcon from '@/assets/dragon-icon.png';
 import type { ScanTransferDraftState, WithdrawSuccessSnapshot } from '@/types/withdrawal';
+import { ThbAmountField, parseThbAmountInput } from '@/components/ui/ThbAmountField';
 
 const SCAN_REGION_ID = 'qr-reader-live';
 const FILE_SCANNER_ID = 'qr-file-scanner-anchor';
 /** Avoid toast spam when the camera keeps decoding the same invalid QR. */
 const INVALID_QR_TOAST_COOLDOWN_MS = 2800;
-
-const AMOUNT_QUICK_ADD = [10, 50, 100] as const;
-
-function formatThbAmountField(n: number): string {
-  if (!Number.isFinite(n) || n < 0) return '';
-  const r = Math.round(n * 100) / 100;
-  if (Number.isInteger(r)) return String(r);
-  return r.toFixed(2);
-}
-
-function parseAmountThb(raw: string): number {
-  const t = raw.trim().replace(/,/g, '');
-  if (t === '') return 0;
-  const n = Number.parseFloat(t);
-  return Number.isFinite(n) ? n : 0;
-}
 
 function formatThb(n: number) {
   return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -87,13 +72,13 @@ export default function ScanToPay() {
   }, [location.state, navigate]);
 
   const getFee = useCallback(() => {
-    const amountNum = parseAmountThb(amount);
+    const amountNum = parseThbAmountInput(amount);
     if (!Number.isFinite(amountNum) || amountNum <= 0) return 0;
     return Math.round(amountNum * (feePercent / 100) * 100) / 100;
   }, [amount, feePercent]);
 
   const getTotal = useCallback(() => {
-    const amountNum = parseAmountThb(amount);
+    const amountNum = parseThbAmountInput(amount);
     if (!Number.isFinite(amountNum) || amountNum <= 0) return 0;
     return Math.round((amountNum + getFee()) * 100) / 100;
   }, [amount, getFee]);
@@ -212,18 +197,13 @@ export default function ScanToPay() {
     if (f) void handleImageFile(f);
   };
 
-  const bumpAmountBy = (delta: number) => {
-    const next = Math.max(0, parseAmountThb(amount) + delta);
-    setAmount(formatThbAmountField(next));
-  };
-
   const handleConfirmTransfer = () => {
     const id = clampPromptPayDigits(promptPayId);
     if (!id) {
       toast({ title: 'PromptPay ID required', description: 'Enter or scan a PromptPay ID.', variant: 'destructive' });
       return;
     }
-    const amountNum = parseAmountThb(amount);
+    const amountNum = parseThbAmountInput(amount);
     if (amountNum <= 0) {
       toast({ title: 'Invalid amount', description: 'Enter an amount greater than zero.', variant: 'destructive' });
       return;
@@ -419,75 +399,19 @@ export default function ScanToPay() {
                       </p>
                     </div>
 
-                    {/* Amount field */}
-                    <div className="rounded-2xl border border-brand/20 bg-gradient-to-b from-brand/5 to-transparent p-4 dark:from-brand/10">
-                      <Label htmlFor="pp-amt" className="text-sm font-medium text-text">
-                        Amount to send (THB)
-                      </Label>
-                      <div className="mt-3 flex items-stretch gap-2">
-                        <div className="relative min-w-0 flex-1">
-                          <span className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-2xl font-semibold text-text-muted">
-                            ฿
-                          </span>
-                          <Input
-                            id="pp-amt"
-                            type="number"
-                            min={0}
-                            step="0.01"
-                            placeholder="0"
-                            value={amount}
-                            onChange={(e) => setAmount(e.target.value)}
-                            className={[
-                              'h-16 min-h-[4rem] rounded-xl border-border/80 bg-bg pl-11 pr-3 text-right text-3xl font-bold tabular-nums tracking-tight',
-                              'shadow-inner [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-                            ].join(' ')}
-                          />
-                        </div>
-                        <div className="flex h-16 w-11 shrink-0 flex-col gap-1">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="h-full min-h-0 flex-1 rounded-lg border-border px-0 text-lg font-semibold leading-none"
-                            onClick={() => bumpAmountBy(1)}
-                            aria-label="Increase amount by 1 THB"
-                          >
-                            +
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            className="h-full min-h-0 flex-1 rounded-lg border-border px-0 text-lg font-semibold leading-none"
-                            onClick={() => bumpAmountBy(-1)}
-                            aria-label="Decrease amount by 1 THB"
-                          >
-                            −
-                          </Button>
-                        </div>
-                      </div>
-                      <p className="mb-2 mt-3 text-[11px] font-medium uppercase tracking-wide text-text-muted">
-                        Quick add
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {AMOUNT_QUICK_ADD.map((d) => (
-                          <Button
-                            key={d}
-                            type="button"
-                            variant="secondary"
-                            className="h-11 min-w-[4.5rem] flex-1 rounded-xl border border-border/60 bg-bg font-semibold hover:bg-surface-hover sm:flex-initial"
-                            onClick={() => bumpAmountBy(d)}
-                          >
-                            +{d}
-                          </Button>
-                        ))}
-                      </div>
-                    </div>
+                    <ThbAmountField
+                      id="pp-amt"
+                      label="Amount to send (THB)"
+                      value={amount}
+                      onValueChange={setAmount}
+                    />
 
                     {/* Fee summary */}
-                    {parseAmountThb(amount) > 0 && (
+                    {parseThbAmountInput(amount) > 0 && (
                       <div className="space-y-2 rounded-xl border border-border/40 bg-bg px-4 py-3 text-sm">
                         <div className="flex justify-between">
                           <span className="text-text-muted">Amount</span>
-                          <span className="tabular-nums">{formatThb(parseAmountThb(amount))} THB</span>
+                          <span className="tabular-nums">{formatThb(parseThbAmountInput(amount))} THB</span>
                         </div>
                         <div className="flex justify-between">
                           <span className="text-text-muted">Network fee ({feePercent}%)</span>

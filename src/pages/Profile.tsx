@@ -18,7 +18,7 @@ import { User, Mail, Camera, Edit2, Lock, Key, Calendar, ArrowLeft, Loader2, Ima
 import { useAuthStore } from '@/store/authStore';
 import { AuthGuard } from '@/components/guards/AuthGuard';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useDefaultPaymentMethodLabel } from '@/hooks/useDefaultPaymentMethodLabel';
+import { useDefaultWithdrawalAccountLabel } from '@/hooks/useDefaultWithdrawalAccountLabel';
 import { authAPI } from '@/lib/api';
 import { PinInput } from '@/components/shared/PinInput';
 
@@ -382,7 +382,8 @@ const Profile = () => {
 
   const isVerified = user?.is_verified === true;
   const avatarUrl = user?.profile_image;
-  const { label: defaultPaymentLabel, loading: defaultPaymentLoading } = useDefaultPaymentMethodLabel();
+  const { label: defaultWithdrawalAccountLabel, loading: defaultWithdrawalAccountLoading } =
+    useDefaultWithdrawalAccountLabel();
 
   return (
     <AuthGuard>
@@ -469,12 +470,12 @@ const Profile = () => {
                   <p className="mb-2 text-text-muted">{profileData.bio || '—'}</p>
                   <div className="flex flex-wrap items-center justify-center gap-4 sm:justify-start">
                     <span className="max-w-full text-sm text-text-muted">
-                      {defaultPaymentLoading ? (
+                      {defaultWithdrawalAccountLoading ? (
                         '…'
-                      ) : defaultPaymentLabel ? (
-                        <>Default payment: {defaultPaymentLabel}</>
+                      ) : defaultWithdrawalAccountLabel ? (
+                        <>Default withdrawal account: {defaultWithdrawalAccountLabel}</>
                       ) : (
-                        'No payment method added'
+                        'No withdrawal account added'
                       )}
                     </span>
                   </div>

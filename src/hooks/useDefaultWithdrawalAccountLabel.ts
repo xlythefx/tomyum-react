@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
 import { paymentMethodAPI } from '@/lib/api';
 import { useAuthStore } from '@/store/authStore';
-import { formatDefaultPaymentMethodLabel, type PaymentMethodLike } from '@/lib/utils';
+import { formatDefaultWithdrawalAccountLabel, type PaymentMethodLike } from '@/lib/utils';
 
 /**
- * Resolves the default payment method (or first method) for display in header / profile.
+ * Resolves the default withdrawal account (or first saved account) for header / profile.
+ * API still uses `payment_methods`; UI treats these as payout destinations, not generic “payments”.
  */
-export function useDefaultPaymentMethodLabel() {
+export function useDefaultWithdrawalAccountLabel() {
   const { isAuthenticated } = useAuthStore();
   const [label, setLabel] = useState('');
   const [loading, setLoading] = useState(true);
@@ -29,7 +30,7 @@ export function useDefaultPaymentMethodLabel() {
         }
         const list = response.data as PaymentMethodLike[];
         const def = list.find((m) => m.is_default) ?? list[0];
-        setLabel(def ? formatDefaultPaymentMethodLabel(def) : '');
+        setLabel(def ? formatDefaultWithdrawalAccountLabel(def) : '');
       } catch {
         if (!cancelled) setLabel('');
       } finally {

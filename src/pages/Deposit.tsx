@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Calculator,
   CheckCircle2,
+  CircleHelp,
   Coins,
   Copy,
   ExternalLink,
@@ -11,6 +12,7 @@ import {
   Loader2,
   QrCode,
   Sparkles,
+  XCircle,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
@@ -38,6 +40,10 @@ import { AuthGuard } from '@/components/guards/AuthGuard';
 import { WalletLayout } from '@/components/layouts/WalletLayout';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import {
+  scanOrangeMetalBoxShadow,
+  scanOrangeMetalGradient,
+} from '@/components/ui/metalScanCircle';
 import { depositAPI } from '@/lib/api';
 import { CRYPTO_ICON_URL, type SupportedCryptoId as CryptoId } from '@/constants/cryptoIcons';
 
@@ -601,25 +607,51 @@ export default function Deposit() {
                 <AlertDialog open={cancelConfirmOpen} onOpenChange={setCancelConfirmOpen}>
                   <AlertDialogContent className="border-border bg-surface text-text sm:rounded-2xl">
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Cancel this deposit?</AlertDialogTitle>
-                      <AlertDialogDescription className="text-text-muted">
-                        You will leave this payment request and the QR code shown here. If you already sent crypto, it
-                        may still arrive — check your wallet or start a new deposit if needed.
+                      <AlertDialogTitle className="flex items-start gap-2.5 text-left">
+                        <CircleHelp
+                          className="mt-0.5 h-5 w-5 shrink-0 text-brand"
+                          aria-hidden
+                        />
+                        <span>Leave this deposit?</span>
+                      </AlertDialogTitle>
+                      <AlertDialogDescription className="text-left text-base leading-relaxed text-text-muted">
+                        You’ll step away from this QR and payment details — totally fine if you haven’t sent anything
+                        yet. Already sent crypto? It might still land; keep an eye on your wallet, or start a new deposit
+                        anytime.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-0">
-                      <AlertDialogCancel className="border-border bg-bg text-text hover:bg-surface-hover">
-                        No, keep deposit
-                      </AlertDialogCancel>
+                    {/* One row on all breakpoints: destructive / low-emphasis left, safe primary right */}
+                    <AlertDialogFooter className="!flex !flex-row flex-nowrap items-stretch gap-2 sm:gap-3">
                       <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        className={cn(
+                          'order-1 flex min-h-[2.75rem] flex-1 basis-0 items-center justify-center gap-2 rounded-xl border border-border/80 px-3 py-2.5 text-sm font-medium',
+                          '!bg-bg !text-text-muted hover:!bg-surface-hover hover:!text-text',
+                          'focus-visible:ring-2 focus-visible:ring-border focus-visible:ring-offset-2',
+                        )}
                         onClick={() => {
                           resetForm();
                           setCancelConfirmOpen(false);
                         }}
                       >
-                        Yes, cancel
+                        <XCircle className="h-4 w-4 shrink-0 opacity-80" aria-hidden />
+                        Yes, leave
                       </AlertDialogAction>
+                      <AlertDialogCancel
+                        className={cn(
+                          'order-2 flex min-h-[2.75rem] flex-1 basis-0 items-center justify-center gap-2 rounded-xl border-0 px-3 py-2.5 text-sm font-semibold !text-white',
+                          '!border-0 !bg-transparent hover:!bg-transparent hover:brightness-[1.05] active:scale-[0.99]',
+                          'ring-2 ring-orange-400/40 ring-offset-2 ring-offset-background',
+                          'focus-visible:ring-2 focus-visible:ring-orange-400/55 focus-visible:ring-offset-2',
+                          'm-0',
+                        )}
+                        style={{
+                          background: scanOrangeMetalGradient,
+                          boxShadow: `${scanOrangeMetalBoxShadow}, 0 8px 24px rgba(234, 88, 12, 0.32)`,
+                        }}
+                      >
+                        <QrCode className="h-4 w-4 shrink-0 opacity-95" aria-hidden />
+                        No, stay here
+                      </AlertDialogCancel>
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>

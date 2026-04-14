@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { AlertTriangle, Building2, Smartphone } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,6 +21,13 @@ import { clampPromptPayDigits, cn, PROMPTPAY_MAX_DIGITS } from '@/lib/utils';
 import { AuthGuard } from '@/components/guards/AuthGuard';
 import { WalletLayout } from '@/components/layouts/WalletLayout';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ThbAmountField } from '@/components/ui/ThbAmountField';
+import {
+  METAL_SCAN_SHINE_DURATION_S,
+  METAL_SCAN_SHINE_LOOP_S,
+  scanOrangeMetalBoxShadow,
+  scanOrangeMetalGradient,
+} from '@/components/ui/metalScanCircle';
 import dragonIcon from '@/assets/dragon-icon.png';
 import type { WithdrawDraftState, WithdrawSuccessSnapshot } from '@/types/withdrawal';
 
@@ -70,6 +77,7 @@ export default function Withdraw() {
   const [rulesLoading, setRulesLoading] = useState(true);
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [successSnapshot, setSuccessSnapshot] = useState<WithdrawSuccessSnapshot | null>(null);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const loadRules = async () => {
@@ -160,7 +168,7 @@ export default function Withdraw() {
       } catch (error) {
         toast({
           title: 'Error',
-          description: 'Failed to load payment methods',
+          description: 'Failed to load withdrawal accounts',
           variant: 'destructive'
         });
       } finally {
@@ -221,41 +229,44 @@ export default function Withdraw() {
   }, [isLoadingPaymentMethods, paymentMethods, selectedPaymentMethod]);
 
   const maxAmount = availableBalanceThb;
+  const effectiveMaxThb =
+    withdrawalRules !== null ? Math.min(maxAmount, withdrawalRules.max_amount_thb) : maxAmount;
 
-  const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value;
-    
-    // Allow empty string for clearing
+  const applyWithdrawAmount = (value: string) => {
     if (value === '') {
       setAmount('');
       return;
     }
-    
-    // Convert to number and validate
+
     const numValue = parseFloat(value);
-    
-    // Security: Prevent entering more than available balance
-    if (numValue > maxAmount) {
-      toast({
-        title: 'Error',
-        description: `Amount cannot exceed your balance of ฿${maxAmount.toFixed(2)}`,
-        variant: 'destructive'
-      });
-      setAmount(maxAmount.toString()); // Set to max amount
+    if (!Number.isFinite(numValue)) {
+      setAmount('');
       return;
     }
-    
-    // Security: Prevent negative amounts
+
+    if (numValue > effectiveMaxThb) {
+      toast({
+        title: 'Error',
+        description:
+          effectiveMaxThb === maxAmount
+            ? `Amount cannot exceed your balance of ฿${maxAmount.toFixed(2)}`
+            : `Amount cannot exceed ฿${effectiveMaxThb.toFixed(2)} (balance or withdrawal limit)`,
+        variant: 'destructive',
+      });
+      setAmount(effectiveMaxThb.toString());
+      return;
+    }
+
     if (numValue < 0) {
       toast({
         title: 'Error',
         description: 'Amount cannot be negative',
-        variant: 'destructive'
+        variant: 'destructive',
       });
       setAmount('0');
       return;
     }
-    
+
     setAmount(value);
   };
 
@@ -368,9 +379,9 @@ export default function Withdraw() {
 
     if (!selectedPaymentMethod) {
       toast({
-        title: "Missing Information",
-        description: "Please select a payment method",
-        variant: "destructive",
+        title: 'Missing information',
+        description: 'Select where to receive funds (withdrawal account)',
+        variant: 'destructive',
       });
       return;
     }
@@ -433,6 +444,15 @@ export default function Withdraw() {
     setAmount('');
   };
 
+  const reviewSubmitDisabled =
+    !amount ||
+    parseFloat(amount) <= 0 ||
+    rulesLoading ||
+    !user?.wallet_pin_set ||
+    (withdrawalRules !== null && !withdrawalRules.withdrawals_enabled) ||
+    (withdrawalRules !== null && !withdrawalRules.payout_provider_configured);
+  const reviewSubmitActive = !reviewSubmitDisabled;
+
   return (
     <AuthGuard>
       <WalletLayout title="Withdraw Thai Baht" backTo="/dashboard">
@@ -444,18 +464,28 @@ export default function Withdraw() {
         >
           <div className="space-y-6">
             {/* THB Balance Display */}
-            <div className="bg-bg rounded-lg p-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">฿</span>
-                  <div>
-                    <p className="text-sm text-text-muted">Thai Baht</p>
-                    <p className="font-semibold text-lg">THB</p>
+            <div className="relative overflow-hidden rounded-2xl border border-orange-500/25 bg-gradient-to-br from-orange-500/12 via-surface to-surface p-4 shadow-[0_8px_24px_rgba(234,88,12,0.14)]">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-80"
+                aria-hidden
+                style={{
+                  background:
+                    'radial-gradient(ellipse 85% 75% at 8% -20%, rgba(251,146,60,0.2), transparent 55%)',
+                }}
+              />
+              <div className="relative flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#c2410c]/90 to-[#7c2d12]/90 ring-1 ring-orange-400/35 shadow-[0_6px_20px_rgba(234,88,12,0.3)]">
+                    <span className="text-xl font-bold text-orange-50">฿</span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Thai Baht</p>
+                    <p className="text-lg font-semibold tracking-tight text-text">THB Wallet</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-text-muted">Available Balance</p>
-                  <p className="font-semibold text-lg tabular-nums">
+                  <p className="text-xs font-medium uppercase tracking-wide text-text-muted">Available Balance</p>
+                  <p className="text-lg font-semibold tabular-nums text-orange-950 dark:text-orange-100">
                     {balanceLoading ? (
                       <span className="text-text-muted">Loading…</span>
                     ) : (
@@ -496,11 +526,11 @@ export default function Withdraw() {
               </div>
             )}
 
-            {/* Payment method + payout fields: skeleton while loading, then fade in */}
+            {/* Withdrawal account + payout fields: skeleton while loading, then fade in */}
             {isLoadingPaymentMethods ? (
-              <div className="space-y-4" aria-busy="true" aria-label="Loading payment methods">
+              <div className="space-y-4" aria-busy="true" aria-label="Loading withdrawal accounts">
                 <div>
-                  <Label>Select Payment Method</Label>
+                  <Label>Withdraw to</Label>
                   <Skeleton className="mt-2 h-10 w-full rounded-lg" />
                 </div>
                 <div className="space-y-2">
@@ -517,16 +547,16 @@ export default function Withdraw() {
                 className="space-y-6"
               >
                 <div>
-                  <Label>Select Payment Method</Label>
+                  <Label>Withdraw to</Label>
                   <Select value={selectedPaymentMethod} onValueChange={handlePaymentMethodChange}>
                     <SelectTrigger className="w-full bg-bg border-border/50 mt-2">
-                      <SelectValue placeholder="Choose a payment method" />
+                      <SelectValue placeholder="Choose an account" />
                     </SelectTrigger>
                     <SelectContent className="bg-surface border-border">
                       {paymentMethods.length === 0 ? (
                         <SelectItem value="no-methods" disabled>
                           <div className="flex items-center gap-2 text-text-muted">
-                            <span>No payment methods available</span>
+                            <span>No withdrawal accounts — add one in Payout</span>
                           </div>
                         </SelectItem>
                       ) : (
@@ -608,7 +638,7 @@ export default function Withdraw() {
                         />
                         <p className="mt-1 text-xs text-text-muted">
                           Used as <span className="font-mono">beneficiary_bank</span> for Sandbox5X. Optional if stored on
-                          this payment method or set as{' '}
+                          this account or set as{' '}
                           <span className="font-mono">SANDBOX5X_DEFAULT_BANK_CODE</span> on the server.
                         </p>
                       </div>
@@ -644,14 +674,24 @@ export default function Withdraw() {
               </motion.div>
             )}
 
-            <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-4">
-              <div className="flex gap-2">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" aria-hidden />
-                <div className="text-sm">
-                  <p className="mb-1 font-medium text-amber-900 dark:text-amber-100">
+            <div className="relative overflow-hidden rounded-2xl border border-orange-500/35 bg-gradient-to-br from-orange-500/15 via-orange-600/10 to-transparent p-4 dark:border-orange-400/30 dark:from-orange-950/50 dark:via-orange-950/30 dark:to-transparent">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-90 dark:opacity-100"
+                aria-hidden
+                style={{
+                  background:
+                    'radial-gradient(ellipse 95% 85% at 12% -10%, rgba(251, 146, 60, 0.22), transparent 52%)',
+                }}
+              />
+              <div className="relative flex gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#c2410c]/90 to-[#7c2d12]/90 shadow-[0_6px_18px_rgba(234,88,12,0.35)] ring-1 ring-orange-400/35 dark:from-[#ea580c]/80 dark:to-[#9a3412]/90">
+                  <AlertTriangle className="h-5 w-5 text-orange-50 drop-shadow-sm" aria-hidden />
+                </div>
+                <div className="min-w-0 text-sm">
+                  <p className="mb-1 font-semibold text-orange-950 dark:text-orange-50">
                     Double-check your payout details
                   </p>
-                  <p className="text-text-muted">
+                  <p className="leading-relaxed text-orange-900/85 dark:text-orange-100/80">
                     Wrong bank or PromptPay info can delay or misroute funds and may not be reversible. Timing depends on
                     your bank.
                   </p>
@@ -659,57 +699,81 @@ export default function Withdraw() {
               </div>
             </div>
 
-            {/* Amount Input */}
-            <div>
-              <Label className="mb-2 block">Amount</Label>
-              <div className="relative">
-                <Input
-                  type="number"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={handleAmountChange}
-                  min="0"
-                  step="0.01"
-                  className="bg-bg border-border/50 pr-16"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted">
-                  THB
-                </span>
-              </div>
-            </div>
+            <ThbAmountField
+              id="withdraw-thb-amt"
+              label="Amount (THB)"
+              value={amount}
+              onValueChange={applyWithdrawAmount}
+            />
+            {withdrawalRules ? (
+              <p className="-mt-2 text-xs text-text-muted">
+                Min ฿{withdrawalRules.min_amount_thb.toFixed(2)} · Max ฿{withdrawalRules.max_amount_thb.toLocaleString()}{' '}
+                · Available ฿{maxAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </p>
+            ) : null}
 
             {/* Fee Display */}
-            <div className="space-y-2 p-4 bg-bg rounded-lg">
+            <div className="space-y-2 rounded-xl border border-border/40 bg-bg p-4">
               <div className="flex justify-between text-sm">
                 <span className="text-text-muted">Amount</span>
-                <span>{amount || '0'} THB</span>
+                <span className="font-medium tabular-nums text-text">
+                  {formatThb(Number.isFinite(parseFloat(amount)) ? parseFloat(amount) : 0)} THB
+                </span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-text-muted">Network Fee ({getFeePercent()}%)</span>
-                <span>{getFee()} THB</span>
+                <span className="tabular-nums text-text">{formatThb(getFee())} THB</span>
               </div>
-              <div className="h-px bg-border" />
+              <div className="h-px bg-border/80" />
               <div className="flex justify-between font-semibold">
                 <span>Total</span>
-                <span>{getTotalAmount()} THB</span>
+                <span className="tabular-nums">{formatThb(getTotalAmount())} THB</span>
               </div>
             </div>
 
-            {/* Submit Button */}
-            <Button
+            {/* Submit — same orange metal + glow as bottom bar Scan; shine when enabled */}
+            <motion.button
+              type="button"
+              disabled={reviewSubmitDisabled}
               onClick={handleSubmit}
-              disabled={
-                !amount ||
-                parseFloat(amount) <= 0 ||
-                rulesLoading ||
-                !user?.wallet_pin_set ||
-                (withdrawalRules !== null && !withdrawalRules.withdrawals_enabled) ||
-                (withdrawalRules !== null && !withdrawalRules.payout_provider_configured)
+              className={cn(
+                'relative inline-flex w-full items-center justify-center overflow-hidden rounded-xl px-4 py-3.5 text-base font-semibold transition-[transform,filter] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/55 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                reviewSubmitActive &&
+                  'text-white ring-2 ring-orange-400/40 ring-offset-2 ring-offset-background hover:brightness-[1.06] active:scale-[0.99]',
+                reviewSubmitDisabled && 'cursor-not-allowed bg-muted text-muted-foreground opacity-90 shadow-none ring-0',
+              )}
+              style={
+                reviewSubmitActive
+                  ? {
+                      background: scanOrangeMetalGradient,
+                      boxShadow: `${scanOrangeMetalBoxShadow}, 0 10px 32px rgba(234, 88, 12, 0.38)`,
+                    }
+                  : undefined
               }
-              className="w-full bg-accent hover:bg-accent-hover text-white"
+              whileTap={reviewSubmitActive ? { scale: 0.985 } : undefined}
             >
-              Review Transaction
-            </Button>
+              {reviewSubmitActive && !reduceMotion ? (
+                <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-xl" aria-hidden>
+                  <motion.span
+                    className="absolute inset-y-[-15%] w-[48%] will-change-transform"
+                    style={{
+                      left: '-45%',
+                      background:
+                        'linear-gradient(95deg, transparent 0%, rgba(124,45,18,0.12) 28%, rgba(254,243,199,0.85) 46%, rgba(255,255,255,0.5) 50%, rgba(251,146,60,0.4) 54%, rgba(124,45,18,0.15) 72%, transparent 100%)',
+                      filter: 'blur(0.35px)',
+                    }}
+                    animate={{ left: ['-45%', '145%'] }}
+                    transition={{
+                      duration: METAL_SCAN_SHINE_DURATION_S,
+                      repeat: Infinity,
+                      repeatDelay: Math.max(0, METAL_SCAN_SHINE_LOOP_S - METAL_SCAN_SHINE_DURATION_S),
+                      ease: [0.2, 0.05, 0.15, 1],
+                    }}
+                  />
+                </span>
+              ) : null}
+              <span className="relative z-10">Review Transaction</span>
+            </motion.button>
           </div>
         </motion.div>
 

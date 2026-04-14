@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { useAuthStore } from "@/store/authStore";
+import { SplashScreen } from "@/components/SplashScreen";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -133,45 +134,38 @@ interface AppInitializerProps {
 
 const AppInitializer = ({ children }: AppInitializerProps) => {
   const [isInitialized, setIsInitialized] = useState(false);
+  const [splashDone, setSplashDone] = useState(false);
   const { token, user, isAuthenticated } = useAuthStore();
 
   useEffect(() => {
     const initApp = async () => {
       try {
-        // Check if auth data exists in localStorage
         const authData = localStorage.getItem('auth-storage');
         if (authData) {
           const parsed = JSON.parse(authData);
           if (parsed.state?.token && parsed.state?.user) {
-            // Auth data exists, app is ready
             setIsInitialized(true);
             return;
           }
         }
-        
-        // No auth data, app is ready
         setIsInitialized(true);
       } catch (error) {
         console.error('App initialization error:', error);
-        setIsInitialized(true); // Continue anyway
+        setIsInitialized(true);
       }
     };
 
     initApp();
   }, []);
 
-  if (!isInitialized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading TomYam Wallet...</p>
-        </div>
-      </div>
-    );
-  }
+  const handleSplashExited = useCallback(() => setSplashDone(true), []);
 
-  return children;
+  return (
+    <>
+      <SplashScreen ready={isInitialized} onExited={handleSplashExited} />
+      {splashDone ? children : null}
+    </>
+  );
 };
 
 const App = () => {
